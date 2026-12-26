@@ -28,6 +28,20 @@ public class ParkingTest {
 
     @Test public void exactDay() { assertEquals(60, fee(86400)); }
     @Test public void justBeforeCap() { assertEquals(56, fee(7 * 3600)); }
+    @Test public void justAfterCapThreshold() {
+        assertEquals(60, Parking.feeAed(entry, entry.plusSeconds(7 * 3600).plusNanos(1)));
+    }
+    @Test public void partialDayAfterTwoFullDays() {
+        assertEquals(136, fee(2 * 86400 + 3601));
+    }
+    @Test public void equivalentOffsetCliTimestamps() {
+        var output = new ByteArrayOutputStream();
+        var errors = new ByteArrayOutputStream();
+        int status = runCli(new String[] {"2026-01-02T03:45:00+04:00", "2026-01-02T04:46:00+04:00"}, output, errors);
+        assertEquals(0, status);
+        assertEquals("AED 16", output.toString(StandardCharsets.UTF_8).trim());
+        assertEquals("", errors.toString(StandardCharsets.UTF_8));
+    }
     @Test public void fractionalHourRoundsUp() {
         assertEquals(16, Parking.feeAed(entry, entry.plusSeconds(3600).plusNanos(1)));
     }
